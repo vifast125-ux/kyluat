@@ -2,8 +2,8 @@
 <html lang="vi">
 <head>
 <meta charset="utf-8">
-<title>Lịch trình tập luyện tuần</title>
-<meta name="claude:search" content="Lịch tập luyện theo tuần bằng tiếng Việt. Chọn từng ngày để xem bài tập, số hiệp và số lần, tick hoàn thành và theo dõi tiến độ. Giao diện giống một bảng kế hoạch tập gym hoặc planner thể hình.">
+<title>Lịch trình tập luyện</title>
+<meta name="claude:search" content="Lịch tập luyện theo tháng bằng tiếng Việt, tính theo giờ Việt Nam. Chọn một ngày trong lịch để xem bài tập, số hiệp và số lần; chỉ tick được ngày hôm nay, ngày đã qua chỉ xem lại. Có bộ bấm giờ học theo tuần. Giao diện giống một planner thể hình.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800&display=swap">
 <style>
@@ -29,26 +29,49 @@ html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.55}
 main{max-width:760px;margin:0 auto;padding:28px 18px 48px}
 h1{font-size:clamp(2rem,7vw,3.2rem);line-height:1.05;margin:0 0 8px;font-weight:800;letter-spacing:-.02em}
-.sub{color:var(--muted);margin:0 0 24px;max-width:52ch}
-.days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:20px}
-.day{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:10px 0 8px;font:inherit;cursor:pointer;text-align:center}
-.day b{display:block;font-size:.95rem}
-.day small{display:block;font-size:.68rem;color:var(--muted)}
-.day[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-.day[aria-selected="true"] small{color:inherit;opacity:.85}
-.day.rest:not([aria-selected="true"]){border-style:dashed}
-.day:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.sub{color:var(--muted);margin:0 0 10px;max-width:56ch}
+.vnclock{color:var(--muted);font-size:.9rem;margin:0 0 16px;font-variant-numeric:tabular-nums}
+.vnclock b{color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+/* Lịch tháng */
+.cal{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:20px}
+.calhead{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.calhead h2{flex:1;margin:0;font-size:1.15rem;text-align:center}
+.navb{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:8px;padding:6px 12px;font:inherit;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.wd{text-align:center;font-size:.72rem;color:var(--muted);padding:2px 0;font-weight:700}
+.cell{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:8px;padding:6px 0 4px;font:inherit;cursor:pointer;text-align:center;min-height:50px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.cell b{display:block;font-size:.95rem;line-height:1.2}
+.cell small{display:block;font-size:.62rem;line-height:1.2;min-height:.75rem;color:var(--muted)}
+.cell.past{opacity:.9}
+.cell.future{color:var(--muted)}
+.cell.part{background:var(--done)}
+.cell.full{background:var(--done);border-color:var(--rest)}
+.cell.full small{color:var(--rest);font-weight:700}
+.cell.today{border:2px solid var(--accent)}
+.cell.sel{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);opacity:1}
+.cell.sel small{color:inherit;opacity:.9}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin:12px 0 0;font-size:.78rem;color:var(--muted)}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;border:1px solid var(--line);vertical-align:-1px;margin-right:5px}
+.legend .l1{background:var(--done);border-color:var(--rest)}
+.legend .l2{background:var(--done)}
+.legend .l3{border:2px solid var(--accent)}
+
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:22px}
 .panel h2{margin:0;font-size:1.5rem}
 .meta{color:var(--muted);margin:4px 0 16px}
+.badge{display:inline-block;font-size:.76rem;padding:1px 10px;border-radius:99px;border:1px solid var(--line);color:var(--muted);margin-left:8px;white-space:nowrap}
 .bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-bottom:6px}
 .bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .25s}
 .count{font-size:.85rem;color:var(--muted);margin:0 0 14px}
 ul{list-style:none;margin:0;padding:0}
 li{border-top:1px solid var(--line)}
 label{display:flex;gap:14px;align-items:center;padding:14px 8px;cursor:pointer;border-radius:6px}
+li.lock label{cursor:default}
 li.done label{background:var(--done)}
 input[type=checkbox]{width:22px;height:22px;accent-color:var(--accent);flex:none}
+input[type=checkbox][disabled]{opacity:.7}
 .name{flex:1;font-weight:500}
 li.done .name{text-decoration:line-through;color:var(--muted)}
 .sets{font-weight:700;white-space:nowrap}
@@ -72,15 +95,16 @@ input.num{width:5em;padding:3px 8px}
 .sbtns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
 .go{border:0;background:var(--accent);color:var(--accent-ink);border-radius:8px;padding:10px 20px;font:inherit;font-weight:700;cursor:pointer}
 .go.on{background:var(--rest);color:#fff}
-@media (max-width:480px){.days{gap:4px}.day small{display:none}main{padding-top:20px}.panel{padding:16px}}
+@media (max-width:480px){.cal{padding:12px}.grid{gap:3px}.cell{min-height:46px}main{padding-top:20px}.panel{padding:16px}}
 </style>
 </head>
 <body>
 <main>
-  <h1>Lịch tập tuần này</h1>
-  <p class="sub">Chọn một ngày, tick từng bài khi tập xong. Tiến độ được lưu trên thiết bị của bạn.</p>
+  <h1>Lịch tập luyện</h1>
+  <p class="sub">Chọn một ngày trong lịch. Chỉ tick được bài của ngày hôm nay (theo giờ Việt Nam). Ngày đã qua chỉ để xem lại, ngày chưa tới chỉ để xem trước. Tiến độ được lưu trên thiết bị của bạn.</p>
+  <p class="vnclock" id="vnclock"></p>
   <div class="tools"><button class="reset" id="editBtn">Chỉnh sửa lịch</button></div>
-  <div class="days" role="tablist" id="days"></div>
+  <section class="cal" id="cal" aria-label="Lịch theo tháng"></section>
   <section class="panel" id="panel" aria-live="polite"></section>
   <section class="panel study" aria-label="Bộ bấm giờ học">
     <h2>Giờ học trong tuần</h2>
@@ -97,71 +121,123 @@ input.num{width:5em;padding:3px 8px}
 </main>
 <script>
 var PLAN=[
- {d:"T2",full:"Thứ hai",focus:"Ngực và tay sau",time:"60 phút",tip:"Khởi động vai 5 phút trước khi đẩy tạ.",ex:[["Đẩy ngực với tạ đơn","4 x 10"],["Chống đẩy","3 x 15"],["Đẩy ngực nghiêng","3 x 12"],["Dips ghế","3 x 12"],["Duỗi tay sau","3 x 12"]]},
- {d:"T3",full:"Thứ ba",focus:"Lưng và tay trước",time:"60 phút",tip:"Giữ lưng thẳng, kéo bằng khuỷu tay thay vì bằng tay.",ex:[["Kéo xà hoặc kéo xô","4 x 8"],["Chèo tạ đơn","4 x 10"],["Chèo cáp ngồi","3 x 12"],["Cuốn tạ tay trước","3 x 12"],["Cuốn búa","3 x 12"]]},
- {d:"T4",full:"Thứ tư",focus:"Chân và mông",time:"70 phút",tip:"Uống đủ nước, ngày chân là ngày nặng nhất tuần.",ex:[["Squat","4 x 10"],["Rumani deadlift","4 x 10"],["Lunge đi bộ","3 x 12 mỗi chân"],["Hip thrust","3 x 12"],["Nâng bắp chân","4 x 15"]]},
- {d:"T5",full:"Thứ năm",focus:"Cardio và core",time:"45 phút",tip:"Giữ nhịp tim ở mức vẫn nói chuyện được.",ex:[["Chạy bộ nhẹ","25 phút"],["Plank","3 x 45 giây"],["Gập bụng đạp xe","3 x 20"],["Nâng chân nằm","3 x 15"],["Russian twist","3 x 20"]]},
- {d:"T6",full:"Thứ sáu",focus:"Vai và bụng",time:"55 phút",tip:"Chọn mức tạ vừa phải, ưu tiên đúng kỹ thuật.",ex:[["Đẩy vai tạ đơn","4 x 10"],["Nâng tạ ngang","4 x 12"],["Nâng tạ trước","3 x 12"],["Face pull","3 x 15"],["Plank nghiêng","3 x 30 giây"]]},
- {d:"T7",full:"Thứ bảy",focus:"Toàn thân nhẹ",time:"40 phút",tip:"Ngày tập nhẹ, có thể đổi sang bơi hoặc đạp xe.",ex:[["Đi bộ nhanh hoặc chạy nhẹ","20 phút"],["Squat không tạ","3 x 15"],["Chống đẩy","3 x 10"],["Giãn cơ toàn thân","10 phút"]]},
- {d:"CN",full:"Chủ nhật",focus:"Nghỉ ngơi",time:"",tip:"Cơ bắp phát triển khi nghỉ. Ngủ đủ 7 đến 8 tiếng.",ex:[]}
+ {d:"T2",full:"Thứ hai",focus:"Xô và tay trước",time:"100 phút",tip:"Khởi động vai 5 phút trước khi đẩy tạ.",ex:[["Xô","4 x 20"],["Planche Push-Up","4 x 10"],["Tay trước","4 x 17"],["Chèo tạ đơn","4 x 15"],["Pull up","4 x 9"],["Học bài","6 tiếng"]]},
+ {d:"T3",full:"Thứ ba",focus:"Cơ bụng và tay trước",time:"90 phút",tip:"Giữ lưng thẳng, kéo bằng khuỷu tay thay vì bằng tay.",ex:[["Tay trước","4 x 18"],["Planche Push-up","4 x 15"],["Hollow body holds","5 x 40s"],["Side Plan Up and Down","3 x 12"],["Cuốn búa","3 x 12"],["Wall Handstand","5 x 60s"],["Học bài","6 tiếng"]]},
+ {d:"T4",full:"Thứ tư",focus:"Vai và tay trước",time:"70 phút",tip:"Uống đủ nước, ngày chân là ngày nặng nhất tuần.",ex:[["Nâng tạ ngang","4 x 10"],["Planche Push-up","4 x 15"],["Tay trước","4 x 17"],["Pull up","4 x 9"],["Advanced Tuck Front Lever Hold","4 x 20s"],["Advanced Tuck Front Lever Raises","3 x 10"],["Học bài","6 tiếng"]]},
+ {d:"T5",full:"Thứ năm",focus:"Xô và tay trước",time:"45 phút",tip:"Giữ nhịp tim ở mức vẫn nói chuyện được.",ex:[["Xô","4 x 20"],["Plank nghiêng","3 x 45 giây"],["Planche Push-Up","3 x 10"],["Tay trước","3 x 17"],["Pull up","3 x 9"],["Wall handstand hold","4 x 60s"],["Học bài","6 tiếng"]]},
+ {d:"T6",full:"Thứ sáu",focus:"Vai và bụng",time:"55 phút",tip:"Chọn mức tạ vừa phải, ưu tiên đúng kỹ thuật.",ex:[["Đẩy vai tạ đơn","4 x 10"],["Nâng tạ ngang","4 x 12"],["Nâng tạ trước","3 x 12"],["Hollow body hold","4 x 40s"],["Weighted Hollow Body Hold","3 x 30s"],["Plank nghiêng","3 x 30s"],["Pull up","3 x 9"],["Planche push-up","4 x 12"],["Học bài","6 tiếng"]]},
+ {d:"T7",full:"Thứ bảy",focus:"Tay trước",time:"40 phút",tip:"Ngày tập nhẹ, có thể đổi sang bơi hoặc đạp xe.",ex:[["Push up","4 x 15"],["Wall handstand hold","4 x 60s"],["Planche push-up","3 x 10"],["Tay trước","4 x 17"],["Pull up","3 x 9"],["Học bài","6 tiếng"]]},
+ {d:"CN",full:"Chủ nhật",focus:"Tập nhẹ",time:"",tip:"Cơ bắp phát triển khi nghỉ. Ngủ đủ 7 đến 8 tiếng.",ex:[["Pull up","3 x 9"],["Wall handstand hold","4 x 60s"],["Planche push-up","3 x 10"],["Push up","3 x 10"],["Học bài","8 tiếng"]]}
 ];
+var DEF=JSON.stringify(PLAN);
+try{var sp=JSON.parse(localStorage.getItem("lich-plan-v1")||"null");if(sp&&sp.length===7)PLAN=sp}catch(e){}
+function savePlan(){try{localStorage.setItem("lich-plan-v1",JSON.stringify(PLAN))}catch(e){}}
+
+/* ===== Giờ Việt Nam (GMT+7), không phụ thuộc múi giờ của máy ===== */
+var DAYS=["Thứ hai","Thứ ba","Thứ tư","Thứ năm","Thứ sáu","Thứ bảy","Chủ nhật"];
+function vnNow(){return new Date(Date.now()+7*3600000)}
+function pad(n){return n<10?"0"+n:""+n}
+function keyOf(y,m,d){return y+"-"+pad(m+1)+"-"+pad(d)}
+function todayKey(){var v=vnNow();return keyOf(v.getUTCFullYear(),v.getUTCMonth(),v.getUTCDate())}
+function parseKey(k){var a=k.split("-");return{y:+a[0],m:+a[1]-1,d:+a[2]}}
+function wdOf(k){var p=parseKey(k);return(new Date(Date.UTC(p.y,p.m,p.d)).getUTCDay()+6)%7}
+function fmtDate(k){var p=parseKey(k);return pad(p.d)+"/"+pad(p.m+1)+"/"+p.y}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;")}
+function clockTxt(){var v=vnNow();return"<b>"+DAYS[(v.getUTCDay()+6)%7]+", "+pad(v.getUTCDate())+"/"+pad(v.getUTCMonth()+1)+"/"+v.getUTCFullYear()+"</b> · "+pad(v.getUTCHours())+":"+pad(v.getUTCMinutes())+":"+pad(v.getUTCSeconds())+" (giờ Việt Nam, GMT+7)"}
+
+/* ===== Lưu tick theo từng ngày: {"2026-12-20":{ex:[[tên,số hiệp]...],done:{0:1}}} ===== */
 var store={};
-try{store=JSON.parse(localStorage.getItem("lich-tap-v1")||"{}")}catch(e){store={}}
-function save(){try{localStorage.setItem("lich-tap-v1",JSON.stringify(store))}catch(e){}}
-var today=(new Date().getDay()+6)%7, sel=today;
-var daysEl=document.getElementById("days"), panel=document.getElementById("panel");
-function pct(i){var n=PLAN[i].ex.length;if(!n)return 0;var c=0;for(var k=0;k<n;k++)if(store[i+"-"+k])c++;return c}
-function renderDays(){
-  daysEl.innerHTML="";
-  PLAN.forEach(function(p,i){
+try{store=JSON.parse(localStorage.getItem("lich-tap-v2")||"{}")}catch(e){store={}}
+if(!store||typeof store!=="object")store={};
+function save(){try{localStorage.setItem("lich-tap-v2",JSON.stringify(store))}catch(e){}}
+function cnt(e){var c=0;if(e)for(var k in e.done)if(e.done[k])c++;return c}
+
+var t0=parseKey(todayKey()), sel=todayKey(), vy=t0.y, vm=t0.m, editing=false;
+var calEl=document.getElementById("cal"), panel=document.getElementById("panel");
+
+function btn(t,c,f){var b=document.createElement("button");b.className=c;b.textContent=t;b.onclick=f;return b}
+
+function renderCal(){
+  var tk=todayKey();
+  calEl.innerHTML="";
+  var hd=document.createElement("div");hd.className="calhead";
+  var prev=btn("‹","navb",function(){vm--;if(vm<0){vm=11;vy--}renderCal()});prev.setAttribute("aria-label","Tháng trước");
+  var next=btn("›","navb",function(){vm++;if(vm>11){vm=0;vy++}renderCal()});next.setAttribute("aria-label","Tháng sau");
+  var t=document.createElement("h2");t.textContent="Tháng "+(vm+1)+" năm "+vy;
+  var now=btn("Hôm nay","navb",function(){var p=parseKey(todayKey());vy=p.y;vm=p.m;sel=todayKey();render()});
+  hd.appendChild(prev);hd.appendChild(t);hd.appendChild(next);hd.appendChild(now);
+  calEl.appendChild(hd);
+  var g=document.createElement("div");g.className="grid";
+  ["T2","T3","T4","T5","T6","T7","CN"].forEach(function(x){var w=document.createElement("div");w.className="wd";w.textContent=x;g.appendChild(w)});
+  var first=wdOf(keyOf(vy,vm,1)), dim=new Date(Date.UTC(vy,vm+1,0)).getUTCDate();
+  for(var i=0;i<first;i++)g.appendChild(document.createElement("div"));
+  function cell(d){
+    var key=keyOf(vy,vm,d), e=store[key], n=e?e.ex.length:PLAN[wdOf(key)].ex.length, c=cnt(e);
+    var cls="cell "+(key<tk?"past":key===tk?"today":"future");
+    if(key<=tk){if(n>0&&c===n)cls+=" full";else if(c>0)cls+=" part"}
+    if(key===sel)cls+=" sel";
     var b=document.createElement("button");
-    b.className="day"+(p.ex.length?"":" rest");
-    b.setAttribute("role","tab");
-    b.setAttribute("aria-selected",i===sel);
-    var s=p.ex.length?pct(i)+"/"+p.ex.length:"nghỉ";
-    b.innerHTML="<b>"+p.d+"</b><small>"+(i===today?"hôm nay":s)+"</small>";
-    b.onclick=function(){sel=i;render()};
-    daysEl.appendChild(b);
-  });
+    b.className=cls;
+    b.setAttribute("aria-label",DAYS[wdOf(key)]+" "+fmtDate(key)+(key===tk?", hôm nay":""));
+    b.setAttribute("aria-pressed",key===sel);
+    b.innerHTML="<b>"+d+"</b><small>"+(key<=tk&&c>0?(c===n?"✓":c+"/"+n):"")+"</small>";
+    b.onclick=function(){sel=key;render()};
+    g.appendChild(b);
+  }
+  for(var d=1;d<=dim;d++)cell(d);
+  calEl.appendChild(g);
+  var lg=document.createElement("p");lg.className="legend";
+  lg.innerHTML='<span><i class="l1"></i>Xong hết</span><span><i class="l2"></i>Xong một phần</span><span><i class="l3"></i>Hôm nay</span>';
+  calEl.appendChild(lg);
 }
+
 function renderPanel(){
   if(editing){renderEdit();return}
-  var p=PLAN[sel], h="<h2>"+p.full+": "+p.focus+"</h2>";
-  if(!p.ex.length){
-    panel.innerHTML=h+'<p class="meta">Ngày phục hồi</p><div class="restmsg"><b>Hôm nay không có bài tập.</b> '+p.tip+'</div>';
+  var tk=todayKey(), st=sel<tk?"past":sel===tk?"today":"future";
+  var wd=wdOf(sel), p=PLAN[wd], e=store[sel];
+  var list=(st==="past"&&e)?e.ex:p.ex, n=list.length, c=cnt(e);
+  var badge=st==="past"?'<span class="badge">Đã qua · chỉ xem</span>':st==="future"?'<span class="badge">Chưa tới ngày · chỉ xem</span>':'<span class="badge">Hôm nay</span>';
+  var h="<h2>"+esc(p.full)+": "+esc(p.focus)+"</h2>";
+  h+='<p class="meta">'+fmtDate(sel)+(p.time?" · "+esc(p.time):"")+" · "+n+" bài "+badge+"</p>";
+  if(!n){
+    panel.innerHTML=h+'<div class="restmsg"><b>Ngày này không có bài tập.</b> '+esc(p.tip)+'</div>';
     return;
   }
-  var c=pct(sel), n=p.ex.length;
-  h+='<p class="meta">'+p.time+" · "+n+" bài</p>";
-  h+='<div class="bar"><i style="width:'+Math.round(c/n*100)+'%"></i></div><p class="count">Đã xong '+c+" trên "+n+" bài"+(c===n?". Hoàn thành buổi tập!":"")+"</p><ul>";
-  p.ex.forEach(function(e,k){
-    var on=store[sel+"-"+k];
-    h+='<li class="'+(on?"done":"")+'"><label><input type="checkbox" data-k="'+k+'"'+(on?" checked":"")+'><span class="name">'+e[0]+'</span><span class="sets">'+e[1]+"</span></label></li>";
+  var msg;
+  if(st==="future")msg="Chưa tới ngày này nên chưa tick được.";
+  else if(st==="past")msg=c?"Đã xong "+c+" trên "+n+" bài"+(c===n?". Hoàn thành buổi tập!":"."):"Ngày này đã qua và không có bài nào được tick.";
+  else msg="Đã xong "+c+" trên "+n+" bài"+(c===n?". Hoàn thành buổi tập!":"");
+  h+='<div class="bar"><i style="width:'+Math.round(c/n*100)+'%"></i></div><p class="count">'+msg+"</p><ul>";
+  var lock=st!=="today";
+  list.forEach(function(x,k){
+    var on=e&&e.done[k];
+    h+='<li class="'+(on?"done":"")+(lock?" lock":"")+'"><label><input type="checkbox" data-k="'+k+'"'+(on?" checked":"")+(lock?" disabled":"")+'><span class="name">'+esc(x[0])+'</span><span class="sets">'+esc(x[1])+"</span></label></li>";
   });
-  h+='</ul><div class="foot"><p class="tip">'+p.tip+'</p><button class="reset" id="reset">Xóa tick ngày này</button></div>';
+  h+='</ul><div class="foot"><p class="tip">'+esc(p.tip)+'</p>'+(lock?"":'<button class="reset" id="reset">Xóa tick hôm nay</button>')+'</div>';
   panel.innerHTML=h;
+  if(lock)return;
   panel.querySelectorAll("input").forEach(function(cb){
     cb.onchange=function(){
-      var key=sel+"-"+cb.getAttribute("data-k");
-      if(cb.checked)store[key]=1;else delete store[key];
+      /* chỉ cho tick khi vẫn đang là hôm nay (phòng khi qua nửa đêm lúc đang mở trang) */
+      if(sel!==todayKey()){render();return}
+      var k=cb.getAttribute("data-k"), en=store[sel];
+      if(!en)en=store[sel]={ex:[],done:{}};
+      en.ex=JSON.parse(JSON.stringify(p.ex));
+      if(cb.checked)en.done[k]=1;else delete en.done[k];
+      if(!cnt(en))delete store[sel];
       save();render();
     };
   });
-  document.getElementById("reset").onclick=function(){
-    for(var k=0;k<n;k++)delete store[sel+"-"+k];
-    save();render();
-  };
+  document.getElementById("reset").onclick=function(){delete store[sel];save();render()};
 }
-var editing=false, DEF=JSON.stringify(PLAN);
-try{var sp=JSON.parse(localStorage.getItem("lich-plan-v1")||"null");if(sp&&sp.length===7)PLAN=sp}catch(e){}
-function savePlan(){try{localStorage.setItem("lich-plan-v1",JSON.stringify(PLAN))}catch(e){}}
+
 function fld(lbl,val,cb){var w=document.createElement("div");w.className="fld";var s=document.createElement("span");s.textContent=lbl;var i=document.createElement("input");i.type="text";i.value=val;i.oninput=function(){cb(i.value);savePlan()};w.appendChild(s);w.appendChild(i);return w}
-function btn(t,c,f){var b=document.createElement("button");b.className=c;b.textContent=t;b.onclick=f;return b}
+function clearToday(wd){var tk=todayKey();if(wdOf(tk)===wd){delete store[tk];save()}}
 function renderEdit(){
-  var p=PLAN[sel];panel.innerHTML="";
-  var h=document.createElement("h2");h.textContent="Chỉnh sửa "+p.full;panel.appendChild(h);
-  var m=document.createElement("p");m.className="meta";m.textContent="Thay đổi được lưu tự động trên thiết bị của bạn.";panel.appendChild(m);
-  panel.appendChild(fld("Nhóm cơ hoặc tên buổi tập",p.focus,function(v){p.focus=v}));
+  var wd=wdOf(sel), p=PLAN[wd];panel.innerHTML="";
+  var h=document.createElement("h2");h.textContent="Chỉnh sửa lịch mẫu "+p.full;panel.appendChild(h);
+  var m=document.createElement("p");m.className="meta";m.textContent="Áp dụng cho mọi ngày "+p.full+" từ hôm nay trở đi. Các ngày đã qua không bị ảnh hưởng. Thay đổi được lưu tự động trên thiết bị của bạn.";panel.appendChild(m);
+  panel.appendChild(fld("Nhóm cơ hoặc tên buổi tập",p.focus,function(v){p.focus=v;renderCal()}));
   panel.appendChild(fld("Thời lượng",p.time,function(v){p.time=v}));
   panel.appendChild(fld("Ghi chú",p.tip,function(v){p.tip=v}));
   var t=document.createElement("p");t.className="meta";t.textContent="Bài tập (tên và số hiệp x số lần)";panel.appendChild(t);
@@ -170,22 +246,22 @@ function renderEdit(){
     var a=document.createElement("input");a.type="text";a.value=e[0];a.oninput=function(){e[0]=a.value;savePlan()};
     var b=document.createElement("input");b.type="text";b.value=e[1];b.oninput=function(){e[1]=b.value;savePlan()};
     r.appendChild(a);r.appendChild(b);
-    r.appendChild(btn("Xóa","",function(){p.ex.splice(k,1);for(var j=0;j<30;j++)delete store[sel+"-"+j];save();savePlan();renderEdit();renderDays()}));
+    r.appendChild(btn("Xóa","",function(){p.ex.splice(k,1);clearToday(wd);savePlan();renderEdit();renderCal()}));
     panel.appendChild(r);
   });
   var f=document.createElement("div");f.className="foot";
-  f.appendChild(btn("Thêm bài tập","go",function(){p.ex.push(["Bài mới","3 x 10"]);savePlan();renderEdit();renderDays()}));
-  f.appendChild(btn("Khôi phục lịch mẫu","reset",function(){PLAN=JSON.parse(DEF);store={};save();savePlan();renderEdit();renderDays()}));
+  f.appendChild(btn("Thêm bài tập","go",function(){p.ex.push(["Bài mới","3 x 10"]);savePlan();renderEdit();renderCal()}));
+  f.appendChild(btn("Khôi phục lịch mẫu","reset",function(){PLAN=JSON.parse(DEF);clearToday(wd);savePlan();renderEdit();renderCal()}));
   panel.appendChild(f);
 }
 document.getElementById("editBtn").onclick=function(){editing=!editing;this.textContent=editing?"Xong, quay lại lịch":"Chỉnh sửa lịch";render()};
-function render(){renderDays();renderPanel()}
+function render(){renderCal();renderPanel()}
 render();
 
-/* Bộ bấm giờ học: mục tiêu 6 tiếng mỗi tuần */
+/* ===== Bộ bấm giờ học (tuần tính theo giờ Việt Nam, bắt đầu từ thứ hai) ===== */
 var GH=6;try{var g0=parseFloat(localStorage.getItem("hoc-goal-v1"));if(g0>0)GH=g0}catch(e){}
 var GOAL=GH*3600, sd=null;
-function weekKey(){var d=new Date();d.setDate(d.getDate()-((d.getDay()+6)%7));return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()}
+function weekKey(){var v=vnNow();var d=new Date(Date.UTC(v.getUTCFullYear(),v.getUTCMonth(),v.getUTCDate()));d.setUTCDate(d.getUTCDate()-((d.getUTCDay()+6)%7));return d.getUTCFullYear()+"-"+(d.getUTCMonth()+1)+"-"+d.getUTCDate()}
 try{sd=JSON.parse(localStorage.getItem("hoc-tuan-v1")||"null")}catch(e){sd=null}
 if(!sd||sd.week!==weekKey())sd={week:weekKey(),secs:0,start:null};
 function sSave(){try{localStorage.setItem("hoc-tuan-v1",JSON.stringify(sd))}catch(e){}}
@@ -193,6 +269,7 @@ function total(){return sd.secs+(sd.start?Math.floor((Date.now()-sd.start)/1000)
 function two(n){return n<10?"0"+n:""+n}
 function fmt(t){return Math.floor(t/3600)+":"+two(Math.floor(t%3600/60))+":"+two(t%60)}
 function sRender(){
+  if(sd.week!==weekKey()){sd={week:weekKey(),secs:0,start:null};sSave()}
   var t=total(), left=Math.max(0,GOAL-t);
   document.getElementById("clock").textContent=fmt(t);
   document.getElementById("sbar").style.width=Math.min(100,t/GOAL*100)+"%";
@@ -210,7 +287,17 @@ document.getElementById("sreset").onclick=function(){sd={week:weekKey(),secs:0,s
 var gi=document.getElementById("goalIn");gi.value=GH;
 gi.oninput=function(){var v=parseFloat(gi.value);if(v>0){GH=v;GOAL=v*3600;try{localStorage.setItem("hoc-goal-v1",v)}catch(e){}sRender()}};
 sRender();
-setInterval(function(){if(sd.start)sRender()},1000);
+
+/* ===== Đồng hồ giờ Việt Nam + tự khóa ngày khi qua nửa đêm ===== */
+var vnEl=document.getElementById("vnclock"), lastTK=todayKey();
+function tick(){
+  vnEl.innerHTML=clockTxt();
+  var t=todayKey();
+  if(t!==lastTK){lastTK=t;render()}
+  if(sd.start)sRender();
+}
+tick();
+setInterval(tick,1000);
 </script>
 </body>
 </html>
