@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Lịch trình tập luyện tuần</title>
+<meta name="claude:search" content="Lịch tập luyện theo tuần bằng tiếng Việt. Chọn từng ngày để xem bài tập, số hiệp và số lần, tick hoàn thành và theo dõi tiến độ. Giao diện giống một bảng kế hoạch tập gym hoặc planner thể hình.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;700;800&display=swap">
+<style>
+:root{
+  --bg:#edf1f3; --surface:#ffffff; --ink:#14222b; --muted:#5b6b75; --line:#d3dce1;
+  --accent:#1f5fbf; --accent-ink:#ffffff; --rest:#5f8f73; --done:#e4f0e9;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0f1a21; --surface:#17262f; --ink:#e8eff3; --muted:#9bb0bc; --line:#2a3d48;
+    --accent:#6ea5ff; --accent-ink:#0b1620; --rest:#86bb9b; --done:#1d3529; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0f1a21; --surface:#17262f; --ink:#e8eff3; --muted:#9bb0bc; --line:#2a3d48;
+  --accent:#6ea5ff; --accent-ink:#0b1620; --rest:#86bb9b; --done:#1d3529; color-scheme:dark;
+}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.55}
+main{max-width:760px;margin:0 auto;padding:28px 18px 48px}
+h1{font-size:clamp(2rem,7vw,3.2rem);line-height:1.05;margin:0 0 8px;font-weight:800;letter-spacing:-.02em}
+.sub{color:var(--muted);margin:0 0 24px;max-width:52ch}
+.days{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:20px}
+.day{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:10px 0 8px;font:inherit;cursor:pointer;text-align:center}
+.day b{display:block;font-size:.95rem}
+.day small{display:block;font-size:.68rem;color:var(--muted)}
+.day[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.day[aria-selected="true"] small{color:inherit;opacity:.85}
+.day.rest:not([aria-selected="true"]){border-style:dashed}
+.day:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:22px}
+.panel h2{margin:0;font-size:1.5rem}
+.meta{color:var(--muted);margin:4px 0 16px}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-bottom:6px}
+.bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .25s}
+.count{font-size:.85rem;color:var(--muted);margin:0 0 14px}
+ul{list-style:none;margin:0;padding:0}
+li{border-top:1px solid var(--line)}
+label{display:flex;gap:14px;align-items:center;padding:14px 8px;cursor:pointer;border-radius:6px}
+li.done label{background:var(--done)}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--accent);flex:none}
+.name{flex:1;font-weight:500}
+li.done .name{text-decoration:line-through;color:var(--muted)}
+.sets{font-weight:700;white-space:nowrap}
+.restmsg{padding:18px;border-radius:8px;background:var(--done);color:var(--ink)}
+.restmsg b{color:var(--rest)}
+.foot{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-top:18px;flex-wrap:wrap}
+.tip{color:var(--muted);font-size:.9rem;margin:0;max-width:46ch}
+.reset{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:8px;padding:8px 14px;font:inherit;cursor:pointer}
+@media (max-width:480px){.days{gap:4px}.day small{display:none}main{padding-top:20px}.panel{padding:16px}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Lịch tập tuần này</h1>
+  <p class="sub">Chọn một ngày, tick từng bài khi tập xong. Tiến độ được lưu trên thiết bị của bạn.</p>
+  <div class="days" role="tablist" id="days"></div>
+  <section class="panel" id="panel" aria-live="polite"></section>
+</main>
+<script>
+var PLAN=[
+ {d:"T2",full:"Thứ hai",focus:"Ngực và tay sau",time:"60 phút",tip:"Khởi động vai 5 phút trước khi đẩy tạ.",ex:[["Đẩy ngực với tạ đơn","4 x 10"],["Chống đẩy","3 x 15"],["Đẩy ngực nghiêng","3 x 12"],["Dips ghế","3 x 12"],["Duỗi tay sau","3 x 12"]]},
+ {d:"T3",full:"Thứ ba",focus:"Lưng và tay trước",time:"60 phút",tip:"Giữ lưng thẳng, kéo bằng khuỷu tay thay vì bằng tay.",ex:[["Kéo xà hoặc kéo xô","4 x 8"],["Chèo tạ đơn","4 x 10"],["Chèo cáp ngồi","3 x 12"],["Cuốn tạ tay trước","3 x 12"],["Cuốn búa","3 x 12"]]},
+ {d:"T4",full:"Thứ tư",focus:"Chân và mông",time:"70 phút",tip:"Uống đủ nước, ngày chân là ngày nặng nhất tuần.",ex:[["Squat","4 x 10"],["Rumani deadlift","4 x 10"],["Lunge đi bộ","3 x 12 mỗi chân"],["Hip thrust","3 x 12"],["Nâng bắp chân","4 x 15"]]},
+ {d:"T5",full:"Thứ năm",focus:"Cardio và core",time:"45 phút",tip:"Giữ nhịp tim ở mức vẫn nói chuyện được.",ex:[["Chạy bộ nhẹ","25 phút"],["Plank","3 x 45 giây"],["Gập bụng đạp xe","3 x 20"],["Nâng chân nằm","3 x 15"],["Russian twist","3 x 20"]]},
+ {d:"T6",full:"Thứ sáu",focus:"Vai và bụng",time:"55 phút",tip:"Chọn mức tạ vừa phải, ưu tiên đúng kỹ thuật.",ex:[["Đẩy vai tạ đơn","4 x 10"],["Nâng tạ ngang","4 x 12"],["Nâng tạ trước","3 x 12"],["Face pull","3 x 15"],["Plank nghiêng","3 x 30 giây"]]},
+ {d:"T7",full:"Thứ bảy",focus:"Toàn thân nhẹ",time:"40 phút",tip:"Ngày tập nhẹ, có thể đổi sang bơi hoặc đạp xe.",ex:[["Đi bộ nhanh hoặc chạy nhẹ","20 phút"],["Squat không tạ","3 x 15"],["Chống đẩy","3 x 10"],["Giãn cơ toàn thân","10 phút"]]},
+ {d:"CN",full:"Chủ nhật",focus:"Nghỉ ngơi",time:"",tip:"Cơ bắp phát triển khi nghỉ. Ngủ đủ 7 đến 8 tiếng.",ex:[]}
+];
+var store={};
+try{store=JSON.parse(localStorage.getItem("lich-tap-v1")||"{}")}catch(e){store={}}
+function save(){try{localStorage.setItem("lich-tap-v1",JSON.stringify(store))}catch(e){}}
+var today=(new Date().getDay()+6)%7, sel=today;
+var daysEl=document.getElementById("days"), panel=document.getElementById("panel");
+function pct(i){var n=PLAN[i].ex.length;if(!n)return 0;var c=0;for(var k=0;k<n;k++)if(store[i+"-"+k])c++;return c}
+function renderDays(){
+  daysEl.innerHTML="";
+  PLAN.forEach(function(p,i){
+    var b=document.createElement("button");
+    b.className="day"+(p.ex.length?"":" rest");
+    b.setAttribute("role","tab");
+    b.setAttribute("aria-selected",i===sel);
+    var s=p.ex.length?pct(i)+"/"+p.ex.length:"nghỉ";
+    b.innerHTML="<b>"+p.d+"</b><small>"+(i===today?"hôm nay":s)+"</small>";
+    b.onclick=function(){sel=i;render()};
+    daysEl.appendChild(b);
+  });
+}
+function renderPanel(){
+  var p=PLAN[sel], h="<h2>"+p.full+": "+p.focus+"</h2>";
+  if(!p.ex.length){
+    panel.innerHTML=h+'<p class="meta">Ngày phục hồi</p><div class="restmsg"><b>Hôm nay không có bài tập.</b> '+p.tip+'</div>';
+    return;
+  }
+  var c=pct(sel), n=p.ex.length;
+  h+='<p class="meta">'+p.time+" · "+n+" bài</p>";
+  h+='<div class="bar"><i style="width:'+Math.round(c/n*100)+'%"></i></div><p class="count">Đã xong '+c+" trên "+n+" bài"+(c===n?". Hoàn thành buổi tập!":"")+"</p><ul>";
+  p.ex.forEach(function(e,k){
+    var on=store[sel+"-"+k];
+    h+='<li class="'+(on?"done":"")+'"><label><input type="checkbox" data-k="'+k+'"'+(on?" checked":"")+'><span class="name">'+e[0]+'</span><span class="sets">'+e[1]+"</span></label></li>";
+  });
+  h+='</ul><div class="foot"><p class="tip">'+p.tip+'</p><button class="reset" id="reset">Xóa tick ngày này</button></div>';
+  panel.innerHTML=h;
+  panel.querySelectorAll("input").forEach(function(cb){
+    cb.onchange=function(){
+      var key=sel+"-"+cb.getAttribute("data-k");
+      if(cb.checked)store[key]=1;else delete store[key];
+      save();render();
+    };
+  });
+  document.getElementById("reset").onclick=function(){
+    for(var k=0;k<n;k++)delete store[sel+"-"+k];
+    save();render();
+  };
+}
+function render(){renderDays();renderPanel()}
+render();
+</script>
+</body>
+</html>
